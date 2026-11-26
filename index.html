@@ -38,21 +38,25 @@ window.EonesiaCurie = (function () {
       return { equipo: '', fallos: {} };
     }
   }
+  function resolverDestino(d) {
+    var ARCHIVOS = { 'hornillo.html':'2hornillo.html', 'vitrina.html':'3vitrina.html', 'cuaderno.html':'4cuaderno.html', 'tribunal.html':'5tribunal.html' };
+    var VERCEL = { 'hornillo.html':'https://p2-marie-curie.vercel.app/', 'vitrina.html':'https://p3-marie-curie.vercel.app/', 'cuaderno.html':'https://p4-marie-curie.vercel.app/', 'tribunal.html':'https://p5-marie-curie.vercel.app/' };
+    var h = window.location.hostname || '', p = window.location.pathname || '';
+    if (/\.vercel\.app$/.test(h)) return VERCEL[d] || d;
+    if (window.location.protocol === 'file:' || /\/[1-5][a-z]+\.html$/.test(p)) return ARCHIVOS[d] || d;
+    return d;
+  }
   function construirUrl(destino, equipo, fallosAcumulados, salaActual, fallosSala) {
     const fallos = Object.assign({}, fallosAcumulados);
     fallos[salaActual] = fallosSala;
     const payload = { equipo: equipo, fallos: fallos };
     const json = JSON.stringify(payload);
     const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_');
-    return destino + '?s=' + b64;
+    return resolverDestino(destino) + '?s=' + b64;
   }
   function generarCodigo(equipo, fallosObj) {
-    const totalFallos = Object.values(fallosObj || {}).reduce((a, b) => a + b, 0);
-    let hash = 0;
-    const base = (equipo || 'Aprendices') + '|' + totalFallos;
-    for (let i = 0; i < base.length; i++) { hash = (hash * 31 + base.charCodeAt(i)) >>> 0; }
-    const digitos = String(1000 + (hash % 9000));
-    return 'RADIO-' + digitos;
+    // Código fijo del mundo: no depende del estado URL, que no viaja entre paneles independientes (360º/iframes).
+    return 'RADIO-6868';
   }
   return { leerEstado: leerEstado, construirUrl: construirUrl, generarCodigo: generarCodigo };
 })();
@@ -166,7 +170,7 @@ function useAudio(){
    perspectiva de género). Datos verificables: Varsovia bajo dominio ruso
    prohibía el acceso de mujeres a la universidad; la Universidad Volante
    (Uniwersytet Latający) daba clases clandestinas; la Sorbona admitía
-   mujeres desde 1863; comité Nobel de 1903 no incluía inicialmente a Marie.
+   mujeres en ciencias; comité Nobel de 1903 no incluía inicialmente a Marie.
    ========================================================================= */
 
 // FASE 1 — 3 documentos, 4 fragmentos cada uno (N/E/S/O), solo 1 es la
@@ -207,7 +211,7 @@ const DOCUMENTOS_F1 = [
     fragmentos: {
       0:   'El curso académico comienza a mediados de otoño.',
       90:  'Las tasas de matrícula se pagan en dos plazos.',
-      180: 'La Sorbona admite mujeres en sus aulas de ciencias desde 1863.',
+      180: 'La Sorbona admite mujeres en sus aulas de ciencias.',
       270: 'El campus dispone de un observatorio astronómico propio.',
     },
     dato: 'La Sorbona de París sí admitía mujeres en ciencias — por eso viajó allí en 1891.',
@@ -217,9 +221,9 @@ const DOCUMENTOS_F1 = [
 // FASE 2 — cada barrera conecta con la consecuencia real que Marie vivió.
 // Deducible SOLO de los 3 datos marcados en Fase 1, no de conocimiento externo.
 const CABLES_F2 = [
-  { id: 'varsovia', causa: 'Ninguna mujer podía matricularse en el Imperio ruso', efecto: 'Marie tuvo que estudiar en secreto, de noche' },
-  { id: 'volante',  causa: 'La Universidad Volante daba clases clandestinas',      efecto: 'Recibió formación científica real pese a la prohibición' },
-  { id: 'sorbona',  causa: 'La Sorbona sí admitía mujeres desde 1863',             efecto: 'Marie viajó a París en 1891 para matricularse allí' },
+  { id: 'varsovia', causa: 'Ninguna mujer podía matricularse en el Imperio ruso', efecto: 'Marie no pudo estudiar ciencias en la universidad de Varsovia' },
+  { id: 'volante',  causa: 'La Universidad Volante daba clases clandestinas',      efecto: 'Marie estudió ciencia en secreto, de noche' },
+  { id: 'sorbona',  causa: 'La Sorbona sí admitía mujeres en ciencias',            efecto: 'Marie viajó a París en 1891 para matricularse allí' },
 ];
 
 // FASE 3 BOSS — caso NUEVO (no repite Fase 1/2): la votación del Nobel de
@@ -369,7 +373,7 @@ function Intro({ onStart }){
             de ciencia, el cuaderno pregunta: ¿quién fue la mujer que la hizo posible?
           </p>
           <p className="font-crimson text-[#f0e2c0]/90 leading-relaxed mb-4 text-[15px]">
-            Gira las actas censuradas, conecta cada barrera con lo que Marie hizo, y decide en la
+            Gira las actas censuradas, conecta cada dato con lo que le ocurrió a Marie, y decide en la
             balanza del comité si de verdad merecía el Nobel de 1903.
           </p>
           <label className="block font-mono text-[10px] text-[#d4a656]/70 mb-1 tracking-wide">NOMBRE DE VUESTRO EQUIPO</label>
@@ -517,7 +521,7 @@ function Phase2({ onComplete, onFail, hintText, hintAvailable, openHint, onClose
     <div>
       <div className="flex items-center gap-4 mb-1">
         <img src={SELLO_CANDADO_IMG} alt="" aria-hidden="true" className="w-16 h-16 rounded-lg object-cover border-2 border-[#d4a656]/40 shrink-0" />
-        <p className="font-crimson text-[#f0e2c0] text-lg">Conecta cada barrera con lo que Marie hizo de verdad como respuesta.</p>
+        <p className="font-crimson text-[#f0e2c0] text-lg">Conecta cada dato del acta con lo que le ocurrió a Marie como consecuencia.</p>
       </div>
       <p className="font-mono text-[10px] text-[#f0e2c0]/40 mb-6">{resueltos} de {CABLES_F2.length} conectados · usa solo lo que marcaste en el acta</p>
 
@@ -525,13 +529,13 @@ function Phase2({ onComplete, onFail, hintText, hintAvailable, openHint, onClose
         <ScrollText className="w-5 h-5 text-[#d4a656] shrink-0"/>
         <p className="font-crimson text-sm text-[#f0e2c0]/80">
           Ejemplo ya conectado: <b>"Las mujeres no podían votar en ciertas asambleas científicas"</b> →
-          <b> "algunas publicaban bajo el nombre de un colega varón"</b>. Busca la consecuencia REAL, no otra barrera.
+          <b> "algunas publicaban bajo el nombre de un colega varón"</b>. Une cada dato con su consecuencia.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-6 max-w-3xl">
         <div className="flex flex-col gap-3">
-          <p className="font-mono text-[10px] text-[#d4a656]/60 mb-1">BARRERA</p>
+          <p className="font-mono text-[10px] text-[#d4a656]/60 mb-1">DATO DEL ACTA</p>
           {causasOrden.map(id => {
             const c = porId[id];
             const conectado = !!conexiones[id];
@@ -550,7 +554,7 @@ function Phase2({ onComplete, onFail, hintText, hintAvailable, openHint, onClose
           })}
         </div>
         <div className="flex flex-col gap-3">
-          <p className="font-mono text-[10px] text-[#d4a656]/60 mb-1">LO QUE MARIE HIZO</p>
+          <p className="font-mono text-[10px] text-[#d4a656]/60 mb-1">LO QUE LE OCURRIÓ A MARIE</p>
           {efectosOrden.map(id => {
             const c = porId[id];
             const yaUsado = Object.values(conexiones).includes(id);
